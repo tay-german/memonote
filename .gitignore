@@ -1,0 +1,24 @@
+# Ambienti e build
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+node_modules/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+.gradle/
+
+# Artefatti
+*.mp3
+*.apk
+.DS_Store
+
+# Documenti di lavoro dell'utente, non codice del progetto
+capitoli.json
+versioni.json

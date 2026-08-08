@@ -1,0 +1,21 @@
+{
+  "name": "MemoNote",
+  "short_name": "MemoNote",
+  "description": "Impara testi lunghi a memoria: poesie, Corano, discorsi, concetti, formule e lingue.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141412",
+  "theme_color": "#141412",
+  "lang": "it",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icona.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

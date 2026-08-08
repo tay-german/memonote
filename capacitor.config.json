@@ -1,0 +1,11 @@
+{
+  "appId": "com.germankhazaymiya.memonote",
+  "appName": "MemoNote",
+  "webDir": "mobile",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

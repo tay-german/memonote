@@ -1,0 +1,16 @@
+{
+  "name": "memonote-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MemoNote per Android: motore di apprendimento, voce di sistema, dati sul dispositivo.",
+  "scripts": {
+    "test": "node mobile/test-motore.mjs",
+    "android:sincronizza": "cap sync android",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/core": "^8.5.0"
+  }
+}

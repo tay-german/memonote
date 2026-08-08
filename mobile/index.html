@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>MemoNote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e1e1e">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#faf9f7; --superficie:#fff; --superficie-alta:#f1efec; --bordo:rgba(0,0,0,.14);
+  --inchiostro:#16150f; --tenue:#5c5850; --accento:#0b6b5a; --accento-testo:#fff;
+  --ok:#1f7a3f; --allerta:#a4341f;
+  --r:12px; --spazio:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141412; --superficie:#1e1e1b; --superficie-alta:#26261f; --bordo:rgba(255,255,255,.12);
+    --inchiostro:#eeece4; --tenue:#a19c90; --accento:#4fd1b0; --accento-testo:#0b1f1a;
+    --ok:#4ade80; --allerta:#f28b74;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--inchiostro);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  /* I comandi sono fissi in basso: il contenuto non deve finirci sotto. */
+  padding:max(12px,env(safe-area-inset-top)) 12px calc(120px + env(safe-area-inset-bottom));
+  max-width:720px;margin:0 auto;
+}
+h1{font:700 22px/1.2 Georgia,serif;letter-spacing:-.01em}
+h2{font:600 15px/1.3 inherit;color:var(--tenue);margin-bottom:10px}
+section{margin-top:24px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+
+.intestazione{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.intestazione p{color:var(--tenue);font-size:13px}
+
+textarea{
+  width:100%;min-height:180px;padding:14px;border:1px solid var(--bordo);border-radius:var(--r);
+  background:var(--superficie);resize:vertical;line-height:1.6;
+}
+textarea:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{
+  outline:2px solid var(--accento);outline-offset:2px;
+}
+
+.modi{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.modo{
+  min-height:64px;padding:10px 6px;border:1px solid var(--bordo);border-radius:var(--r);
+  background:var(--superficie);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:5px;font-size:13px;font-weight:600;text-align:center;
+  transition:border-color .12s,background .12s;
+}
+.modo span{font-size:21px;line-height:1}
+.modo[aria-pressed="true"]{border-color:var(--accento);background:var(--superficie-alta);color:var(--accento)}
+.modo-nota{margin-top:8px;font-size:13px;color:var(--tenue)}
+
+.riga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--tenue)}
+.riga select{min-height:48px;padding:0 10px;border:1px solid var(--bordo);border-radius:10px;
+  background:var(--superficie);font-size:15px;max-width:48%}
+.riga input[type=number]{
+  width:78px;min-height:48px;text-align:center;padding:6px;border:1px solid var(--bordo);
+  border-radius:10px;background:var(--superficie);font-size:16px;color:var(--inchiostro);
+}
+.secondario{
+  min-height:48px;padding:0 14px;border:1px solid var(--bordo);border-radius:10px;
+  background:var(--superficie);font-size:14px;font-weight:600;
+}
+.contatore{margin-left:auto;font-weight:700;color:var(--accento)}
+
+.unita{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
+.unita button{
+  flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--bordo);
+  background:var(--superficie);color:var(--tenue);font-size:14px;scroll-snap-align:center;
+}
+.unita button[aria-current="true"]{background:var(--accento);border-color:var(--accento);color:var(--accento-testo);font-weight:700}
+
+.scheda{border:1px solid var(--bordo);border-radius:var(--r);background:var(--superficie);padding:18px;margin-top:12px}
+.passo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.passo b{font:700 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--accento)}
+.passo small{color:var(--tenue);font-size:12px}
+.istruzione{color:var(--tenue);font-size:14px;margin-bottom:12px}
+.testo[dir="rtl"],textarea[dir="rtl"]{text-align:right}
+.testo{font:19px/1.65 Georgia,serif;white-space:pre-wrap;min-height:96px;text-wrap:pretty}
+.testo.nascosto{color:var(--tenue);font-style:italic;font-family:inherit;font-size:15px}
+
+.comandi{
+  position:fixed;left:0;right:0;bottom:0;z-index:10;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  border-top:1px solid var(--bordo);backdrop-filter:blur(8px);
+}
+.comandi button{
+  min-height:52px;min-width:52px;padding:0 16px;border-radius:26px;border:1px solid var(--bordo);
+  background:var(--superficie);font-size:15px;font-weight:600;
+}
+.comandi .principale{background:var(--accento);color:var(--accento-testo);border-color:var(--accento);flex:1;max-width:220px}
+.comandi button:disabled{opacity:.4}
+
+.stato{margin-top:10px;font-size:13px;color:var(--tenue);min-height:20px}
+.avviso{color:var(--allerta)}
+details{margin-top:20px;font-size:13px;color:var(--tenue)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+pre{margin-top:8px;padding:12px;background:var(--superficie-alta);border-radius:10px;
+    overflow:auto;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;max-height:280px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="intestazione">
+  <h1>MemoNote</h1>
+  <p id="salvataggio">salvato sul dispositivo</p>
+</header>
+
+<section>
+  <h2>Il tuo testo</h2>
+  <textarea id="testo" placeholder="Incolla o scrivi qui il testo da imparare. Una riga per verso, oppure frasi di seguito."></textarea>
+  <div class="riga" style="margin-top:8px">
+    <button class="secondario" id="dividi">Dividi in unità</button>
+    <span id="conteggio" class="contatore"></span>
+  </div>
+</section>
+
+<section>
+  <h2>Lingua del testo</h2>
+  <div class="riga">
+    <select id="lingua" aria-label="Lingua del testo">
+      <option value="it">Italiano</option>
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="ru">Русский</option>
+      <option value="ar">العربية</option>
+      <option value="de">Deutsch</option>
+      <option value="pt">Português</option>
+    </select>
+    <select id="voce" aria-label="Voce"></select>
+  </div>
+  <p class="modo-nota" id="voce-nota"></p>
+</section>
+
+<section>
+  <h2>Che cosa vuoi imparare</h2>
+  <div class="modi" id="modi"></div>
+  <p class="modo-nota" id="modo-nota"></p>
+</section>
+
+<section id="sezione-sessione" hidden>
+  <h2>Porzione da studiare</h2>
+  <div class="riga">
+    <label for="da">Dall'unità</label>
+    <input id="da" type="number" min="1" value="1" inputmode="numeric">
+    <label for="a">alla</label>
+    <input id="a" type="number" min="1" value="1" inputmode="numeric">
+    <button class="secondario" id="tutto">Tutto</button>
+    <span class="contatore" id="porzione-nota"></span>
+  </div>
+  <div class="unita" id="unita" role="group" aria-label="Unità"></div>
+
+  <div class="scheda">
+    <div class="passo">
+      <b id="passo-nome">Pronto</b>
+      <small id="passo-avanzamento"></small>
+    </div>
+    <p class="istruzione" id="istruzione">Scegli da dove partire e premi Ascolta.</p>
+    <div class="testo" id="testo-passo"></div>
+  </div>
+  <p class="stato" id="stato"></p>
+
+  <details>
+    <summary>Sequenza generata</summary>
+    <pre id="debug"></pre>
+  </details>
+</section>
+
+<nav class="comandi" aria-label="Comandi sessione">
+  <button id="indietro" title="Unità precedente">‹</button>
+  <button class="principale" id="play">▶ Ascolta</button>
+  <button id="continua" hidden>Ho risposto</button>
+  <button id="stop" title="Ferma">■</button>
+  <button id="avanti" title="Unità successiva">›</button>
+</nav>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
