@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MemoNote">
+  <rect width="512" height="512" rx="112" fill="#0b6b5a"/>
+  <g fill="none" stroke="#f4efe6" stroke-width="26" stroke-linecap="round">
+    <path d="M150 132h150a44 44 0 0 1 44 44v204"/>
+    <path d="M150 132v248"/>
+    <path d="M150 380h150a44 44 0 0 0 44-44"/>
+  </g>
+  <circle cx="150" cy="132" r="21" fill="#4fd1b0"/>
+  <circle cx="150" cy="256" r="21" fill="#4fd1b0"/>
+  <circle cx="150" cy="380" r="21" fill="#4fd1b0"/>
+</svg>
