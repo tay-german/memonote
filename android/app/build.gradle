@@ -52,3 +52,27 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+
+// Firma TAYGERMAN. Le credenziali stanno in android/keystore.properties, che
+// resta fuori dal repo: senza quel file si compila solo la versione debug.
+def fileChiavi = rootProject.file("keystore.properties")
+def chiavi = new Properties()
+if (fileChiavi.exists()) { fileChiavi.withInputStream { chiavi.load(it) } }
+
+android {
+    signingConfigs {
+        taygerman {
+            if (fileChiavi.exists()) {
+                storeFile file(chiavi['storeFile'])
+                storePassword chiavi['storePassword']
+                keyAlias chiavi['keyAlias']
+                keyPassword chiavi['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (fileChiavi.exists()) { signingConfig signingConfigs.taygerman }
+        }
+    }
+}

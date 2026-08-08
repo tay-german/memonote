@@ -22,3 +22,8 @@ android/app/src/main/assets/capacitor.config.json
 # Documenti di lavoro dell'utente, non codice del progetto
 capitoli.json
 versioni.json
+
+# Chiave di firma Android: non deve mai finire nel repo
+*.keystore
+*.jks
+keystore.properties
